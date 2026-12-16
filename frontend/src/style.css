@@ -1798,15 +1798,47 @@ td strong,
 .login-box {
   width: min(100%, 540px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 0;
   border-radius: 16px;
   background: #fcfcfb;
-  box-shadow: 0 20px 64px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 24px 72px rgba(0, 0, 0, 0.34),
+    0 6px 20px rgba(0, 0, 0, 0.14);
 }
 .login-intro {
+  --emblem-size: 300px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 34px 44px 30px;
   background: #244b35;
   color: #f5f6f0;
+}
+.login-intro::before {
+  content: "";
+  position: absolute;
+  top: -54px;
+  right: -44px;
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  /* 공식 이미지에서 왼쪽 영문 엠블럼 영역(254×254)을 표시합니다. */
+  background-image: url("./assets/jbnu-emblem.png");
+  background-repeat: no-repeat;
+  background-size:
+    calc(var(--emblem-size) * 895 / 254)
+    calc(var(--emblem-size) * 300 / 254);
+  background-position:
+    calc(var(--emblem-size) * -112 / 254)
+    calc(var(--emblem-size) * -19 / 254);
+  filter: grayscale(1) contrast(8);
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.login-intro h1,
+.login-intro p {
+  position: relative;
+  z-index: 1;
 }
 .login-intro h1 {
   margin: 0;
@@ -1930,7 +1962,13 @@ td strong,
     border-radius: 12px;
   }
   .login-intro {
+    --emblem-size: 258px;
     padding: 26px 26px 24px;
+  }
+  .login-intro::before {
+    top: -50px;
+    right: -80px;
+    opacity: 0.13;
   }
   .login-intro h1 {
     font-size: clamp(21px, 5.8vw, 27px);
@@ -1961,7 +1999,12 @@ td strong,
     padding: 16px 12px;
   }
   .login-intro {
+    --emblem-size: 237px;
     padding-inline: 20px;
+  }
+  .login-intro::before {
+    top: -44px;
+    right: -83px;
   }
   .login-form-area {
     padding-inline: 20px;

@@ -6,6 +6,14 @@
 - 원본 이미지: https://ss.jbnu.ac.kr/sites/sseng/atchmnfl_mngr/imageSlide/786/temp_1758779279477100.jpg
 - 이미지 확인일: 2026-12-16
 
+# 로그인 제목의 전북대학교 엠블럼
+
+`jbnu-emblem.png`는 사용자가 제시한 전북대학교 영문 엠블럼과 동일한 학교 공식 원본입니다. 원본 파일을 보존하고, CSS에서 왼쪽 영문 엠블럼 영역만 표시합니다. 사용자가 확정한 시안에 맞춰 흰색 반투명 배경으로 표현하며 제목 영역 안에서만 잘라 표시합니다.
+
+- 출처 페이지: https://www.jbnu.ac.kr/web/intro/university/sub05.do
+- 원본 이미지: https://www.jbnu.ac.kr/resources/user/web/img/sub/embelem_traditional_01.png
+- 이미지 확인일: 2026-12-16
+
 # 파비콘
 
 `favicon.svg`는 사이드바의 Lucide Layers 아이콘과 같은 도형·색상을 사용합니다. Vite가 HTML에서 참조한 파일을 빌드에 포함하며, 변경 시 배포 파일의 해시도 바뀝니다.
