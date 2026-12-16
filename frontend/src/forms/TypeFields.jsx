@@ -77,66 +77,68 @@ export default function TypeFields({ type, value: d, onChange }) {
       {(type === "MATERIAL" || type === "OTHER") && (
         <>
           {type === "OTHER" && input("usage", "사용 내용", "textarea")}
-          <div className="item-labels">
-            <span>품목 / 비용 항목명</span>
-            <span>수량</span>
-            <span>단가 (원)</span>
-            <span>합계</span>
-            <span />
-          </div>
-          {(d.items || []).map((item, idx) => (
-            <div className="item-row" key={idx}>
-              <input
-                aria-label={`품목 ${idx + 1} 이름`}
-                value={item.name}
-                maxLength={200}
-                onChange={(e) =>
-                  set(
-                    "items",
-                    d.items.map((it, i) =>
-                      i === idx ? { ...it, name: e.target.value } : it,
-                    ),
-                  )
-                }
-              />
-              {["quantity", "unit_price"].map((key) => (
+          <div className="item-table" role="region" aria-label="품목 입력 목록">
+            <div className="item-labels">
+              <span>품목 / 비용 항목명</span>
+              <span>수량</span>
+              <span>단가 (원)</span>
+              <span>합계</span>
+              <span />
+            </div>
+            {(d.items || []).map((item, idx) => (
+              <div className="item-row" key={idx}>
                 <input
-                  key={key}
-                  aria-label={`품목 ${idx + 1} ${key === "quantity" ? "수량" : "단가"}`}
-                  type="number"
-                  min={0}
-                  max={key === "quantity" ? 1000000 : 100000000}
-                  value={item[key]}
+                  aria-label={`품목 ${idx + 1} 이름`}
+                  value={item.name}
+                  maxLength={200}
                   onChange={(e) =>
                     set(
                       "items",
                       d.items.map((it, i) =>
-                        i === idx ? { ...it, [key]: e.target.value } : it,
+                        i === idx ? { ...it, name: e.target.value } : it,
                       ),
                     )
                   }
                 />
-              ))}
-              <strong>
-                {money(
-                  Number(item.quantity || 0) * Number(item.unit_price || 0),
-                )}
-              </strong>
-              <button
-                className="icon-btn"
-                type="button"
-                aria-label={`품목 ${idx + 1} 삭제`}
-                onClick={() =>
-                  set(
-                    "items",
-                    d.items.filter((_, i) => i !== idx),
-                  )
-                }
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          ))}
+                {["quantity", "unit_price"].map((key) => (
+                  <input
+                    key={key}
+                    aria-label={`품목 ${idx + 1} ${key === "quantity" ? "수량" : "단가"}`}
+                    type="number"
+                    min={0}
+                    max={key === "quantity" ? 1000000 : 100000000}
+                    value={item[key]}
+                    onChange={(e) =>
+                      set(
+                        "items",
+                        d.items.map((it, i) =>
+                          i === idx ? { ...it, [key]: e.target.value } : it,
+                        ),
+                      )
+                    }
+                  />
+                ))}
+                <strong>
+                  {money(
+                    Number(item.quantity || 0) * Number(item.unit_price || 0),
+                  )}
+                </strong>
+                <button
+                  className="icon-btn"
+                  type="button"
+                  aria-label={`품목 ${idx + 1} 삭제`}
+                  onClick={() =>
+                    set(
+                      "items",
+                      d.items.filter((_, i) => i !== idx),
+                    )
+                  }
+                >
+                  <Trash2 size={17} />
+                </button>
+              </div>
+            ))}
+          </div>
           <button
             type="button"
             className="btn fit"
