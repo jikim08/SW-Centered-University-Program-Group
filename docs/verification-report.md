@@ -121,3 +121,12 @@ b185ac2 docs: add presentation walkthrough for grants signatures and payment
 2ad53ce fix: preserve Nginx security headers on cached frontend routes
 01fe36b refactor: improve frontend readability role switching and resubmission coverage
 ```
+
+## 화면 구성 보수
+
+사용자 피드백에 따라 모든 공통 페이지 제목의 작은 주제 문구와 보조 설명을 없앴습니다. 로그인 홍보 영역·사업 목록 배너·장식용 영문 문구·번호를 제거하고, 제목·입력·목록·업무 상태가 바로 보이도록 정리했습니다. 사업 담당자·신청 번호 등 실제 데이터는 정보 영역이나 제목 옆으로 옮겼고 입력 조건·반려 사유·제출 확인 안내는 유지했습니다.
+
+- 커밋: `237f572` — `fix: simplify page headings and remove promotional UI copy`
+- 프런트엔드 빌드 성공. 기존 Chrome 업무 흐름·모바일 테스트 2개 통과 (4.8초).
+- Chrome에서 로그인/회원가입 및 세 역할의 주요 화면 16개를 열어 확인. 콘솔 오류와 가로 넘침 0건, 공통 제목의 장식 문구 0건 확인.
+- [수정한 로그인 화면](screenshots/login.png). 기존 모바일·지급 완료 캡처도 새 화면으로 교체했습니다.
