@@ -26,4 +26,6 @@ public class ProgramService {
  @Transactional public void decide(Actor a,long id,String status,String reason){var e=repo.participation(id);owner(a,repo.get(Store.num(e,"program_id")));check(Set.of("APPROVED","REJECTED").contains(status),400,"참여 처리 상태를 확인해주세요.");check(!status.equals("REJECTED")||!reason.isBlank(),400,"반려 사유를 입력해주세요.");check(repo.decide(id,status,reason)==1,409,"이미 처리된 참여 신청입니다.");}
  public Map<String,Object> participations(Actor a,long program,String q,String status,int page,int size){a.require("MANAGER");return repo.participations(a.id(),program,q,status,page,size);}
  public List<Map<String,Object>> professors(){return repo.professors();}
+ public List<Map<String,Object>> eligible(Actor a){a.require("STUDENT");return repo.eligible(a.id(),today().toString());}
+
 }

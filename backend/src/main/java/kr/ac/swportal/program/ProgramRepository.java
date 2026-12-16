@@ -12,10 +12,9 @@ public class ProgramRepository {
  public void update(long id,ProgramService.Input r){db.run("UPDATE programs SET title=?,description=?,recruitment_end=?,end_date=?,signature_required=? WHERE id=?",r.title().trim(),r.description().trim(),r.recruitment_end(),r.end_date(),r.signature_required()?1:0,id);}
  public void types(long id,List<ProgramService.TypeLimit> types){db.run("DELETE FROM program_types WHERE program_id=?",id);for(var t:types)db.run("INSERT INTO program_types(program_id,type,max_amount) VALUES(?,?,?)",id,t.type(),t.max_amount());}
  public Map<String,Object> list(long student,Long manager,String q,String status,String today,int page,int size){
-  var args=new ArrayList<Object>();args.add(student);args.add(today);args.add(today);
+  var args=new ArrayList<Object>();
   String from="FROM (SELECT p.*,u.name manager_name,coalesce(e.status,'NONE') participation_status,CASE WHEN p.end_date < ? THEN 'ENDED' WHEN p.recruitment_end < ? THEN 'CLOSED' ELSE 'OPEN' END status FROM programs p JOIN users u ON u.id=p.manager_id LEFT JOIN participations e ON e.program_id=p.id AND e.student_id=?) v";
-  // Parameters follow the SQL expression order.
-  args.clear();args.add(today);args.add(today);args.add(student);
+  args.add(today);args.add(today);args.add(student);
   String where=" WHERE title LIKE ?";args.add("%"+q+"%");
   if(manager!=null){where+=" AND manager_id=?";args.add(manager);}
   if(!status.isBlank()){where+=" AND status=?";args.add(status);}
@@ -33,4 +32,6 @@ public class ProgramRepository {
   return db.page("FROM (SELECT e.*,u.name student_name,u.student_number,u.department,p.title program_title,p.manager_id FROM participations e JOIN users u ON e.student_id=u.id JOIN programs p ON e.program_id=p.id) v",where,args,page,size);
  }
  public List<Map<String,Object>> professors(){return db.list("SELECT id,name,department FROM users WHERE role='PROFESSOR' ORDER BY name");}
+ public List<Map<String,Object>> eligible(long student,String today){return db.list("SELECT p.* FROM programs p JOIN participations e ON e.program_id=p.id WHERE e.student_id=? AND e.status='APPROVED' AND p.end_date>=? ORDER BY p.id DESC",student,today);}
+
 }

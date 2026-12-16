@@ -18,4 +18,6 @@ public class ProgramController {
  public record Decision(@NotBlank String status,@NotNull @Size(max=2000) String reason){}
  @PostMapping("/participations/{id}/decision") Map<String,Boolean> decide(@AuthenticationPrincipal Actor a,@PathVariable long id,@Valid @RequestBody Decision r){service.decide(a,id,r.status(),r.reason());return Map.of("ok",true);}
  @GetMapping("/professors") List<Map<String,Object>> professors(){return service.professors();}
+ @GetMapping("/programs/eligible") List<Map<String,Object>> eligible(@AuthenticationPrincipal Actor a){return service.eligible(a);}
+
 }
