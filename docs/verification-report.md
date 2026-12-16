@@ -130,3 +130,14 @@ b185ac2 docs: add presentation walkthrough for grants signatures and payment
 - 프런트엔드 빌드 성공. 기존 Chrome 업무 흐름·모바일 테스트 2개 통과 (4.8초).
 - Chrome에서 로그인/회원가입 및 세 역할의 주요 화면 16개를 열어 확인. 콘솔 오류와 가로 넘침 0건, 공통 제목의 장식 문구 0건 확인.
 - [수정한 로그인 화면](screenshots/login.png). 기존 모바일·지급 완료 캡처도 새 화면으로 교체했습니다.
+
+## 확정된 로그인 시안 적용
+
+사용자가 확정한 캠퍼스 사진 배경과 중앙 로그인 박스를 React/CSS로 적용했습니다. 제목은 녹색 헤더로, 권한 선택·입력 폼은 밝은 본문으로 나누고 두 영역 사이에 데스크톱 34px / 모바일 30px 여백을 두었습니다. 배경 사진은 로컬 자산으로 빌드에 포함하며 [출처](../frontend/src/assets/README.md)를 기록했습니다. 로그인 외 화면의 구성과 업무 API는 수정하지 않았습니다.
+
+- `3012fd9 — feat: bundle university campus photograph for login background`
+- `75c3bb4 — feat: apply approved centered campus login design`
+- 프런트엔드 빌드 통과, 기존 Chrome 회귀 테스트 2개 통과 (4.6초).
+- 데스크톱 1536×1024, 노트북 1440×900, 태블릿 820×1000, 모바일 390×844, 작은 모바일 320×740에서 배경 로딩·중앙 정렬·여백·가로 넘침 확인.
+- 모바일 회원가입 폼 스크롤, 역할 선택, 잘못된 비밀번호 오류와 정상 로그인 확인. 콘솔 오류 0건.
+- [적용된 실제 로그인 화면](screenshots/login.png).
