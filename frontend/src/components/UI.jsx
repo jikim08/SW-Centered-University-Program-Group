@@ -21,7 +21,10 @@ export function Remote({ state, children }) { if (state.loading) return <Loading
 export function Badge({ status, children }) { return <span className={`badge state-${status}`}>{children || STATES[status] || status}</span>; }
 export function PageHead({ eyebrow = 'SW중심대학', title, text, children }) { return <div className="page-head"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{text && <p>{text}</p>}</div><div className="head-actions">{children}</div></div>; }
 export function Back({ to, children = '목록으로' }) { return <Link className="back" to={to}><ArrowLeft size={16}/>{children}</Link>; }
-export function Field({ label, hint, required, children, className = '' }) { return <label className={`field ${className}`}><span>{label}{required && <b className="required"> *</b>}</span>{children}{hint && <small>{hint}</small>}</label>; }
+export function Field({ label, hint, required, children, className = '' }) {
+  const id = React.useId();
+  return <div className={`field ${className}`}><label htmlFor={id}>{label}{required && <b className="required" aria-hidden="true"> *</b>}</label>{React.Children.map(children, child => React.isValidElement(child) && ['input', 'select', 'textarea'].includes(child.type) ? React.cloneElement(child, { id, 'aria-describedby': hint ? `${id}-hint` : undefined }) : child)}{hint && <small id={`${id}-hint`}>{hint}</small>}</div>;
+}
 export function Pagination({ data, onPage }) {
   const pages = Math.max(1, Math.ceil(data.total / data.size)); const first = Math.max(1, Math.min(data.page - 2, pages - 4));
   return <div className="pagination"><span>총 {data.total}건 · {data.page} / {pages} 페이지</span><div><button aria-label="이전 페이지" disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}><ChevronLeft size={16}/></button>{Array.from({ length: Math.min(5, pages) }, (_, i) => first + i).map(n => <button key={n} className={n === data.page ? 'active' : ''} aria-current={n === data.page ? 'page' : undefined} onClick={() => onPage(n)}>{n}</button>)}<button aria-label="다음 페이지" disabled={data.page >= pages} onClick={() => onPage(data.page + 1)}><ChevronRight size={16}/></button></div></div>;
