@@ -1319,31 +1319,6 @@ td strong,
 .signature-profile .state {
   padding: 0;
 }
-.role-tabs {
-  display: flex;
-  background: #f3f6ed;
-  border: 1px solid #e9eedf;
-  padding: 4px;
-  border-radius: 7px;
-  margin-bottom: 26px;
-}
-.role-tabs button {
-  padding: 10px 0;
-  flex: 1;
-  border-radius: 5px;
-  font-size: 11px;
-  color: #94a180;
-}
-.role-tabs button.active {
-  background: white;
-  box-shadow: 0 2px 7px #263c1710;
-  color: #50733d;
-  font-weight: 600;
-}
-.login-box .field input {
-  padding: 13px;
-  font-size: 12px;
-}
 .sr-only {
   position: absolute !important;
   width: 1px !important;
@@ -1768,70 +1743,148 @@ td strong,
   font-size: 15px;
 }
 .login-page {
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #fff;
+  place-items: center;
+  padding: 48px 24px;
+  background: #18251e;
+}
+.login-page::before,
+.login-page::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+}
+.login-page::before {
+  inset: -3px;
+  z-index: -2;
+  background: url("./assets/jbnu-campus.jpg") 50% 50% / cover no-repeat;
+  filter: blur(1.5px);
+}
+.login-page::after {
+  inset: 0;
+  z-index: -1;
+  background: rgba(14, 31, 23, 0.6);
+}
+.login-box {
+  width: min(100%, 540px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: #fcfcfb;
+  box-shadow: 0 20px 64px rgba(0, 0, 0, 0.25);
 }
 .login-intro {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 72px;
-  background: #19221b;
-  color: #edf1e8;
+  padding: 34px 44px 30px;
+  background: #244b35;
+  color: #f5f6f0;
 }
 .login-intro h1 {
   margin: 0;
-  font-size: clamp(32px, 3.3vw, 52px);
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.5;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.8px;
   word-break: keep-all;
 }
 .login-intro p {
-  margin: 28px 0 0;
-  font-size: 20px;
-  color: #b1bca9;
+  margin: 10px 0 0;
+  color: #e0e8dc;
+  font-size: 17px;
+  line-height: 1.6;
 }
 .login-form-area {
+  padding: 34px 44px 28px;
+}
+.login-form-area h2 {
+  margin: 0 0 26px;
+  color: #263329;
+  font-size: 22px;
+}
+.login-box .role-tabs {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.login-box .role-tabs button {
+  flex: 1;
   min-width: 0;
-  padding: 64px 48px;
+  min-height: 46px;
+  padding: 10px 6px;
+  border: 1px solid #b8bdb9;
+  border-radius: 6px;
+  background: transparent;
+  color: #252d27;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.login-box {
+.login-box .role-tabs button:hover {
+  background: #eff4ec;
+}
+.login-box .role-tabs button.active {
+  border-color: #78996e;
+  background: #e2eedb;
+  color: #204c2b;
+  box-shadow: 0 1px 2px rgba(25, 54, 31, 0.1);
+}
+.login-box .field {
+  gap: 8px;
+  color: #252d27;
+  font-size: 14px;
+}
+.login-box .field input {
   width: 100%;
-  max-width: 380px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-color: #b8bdb9;
+  background: transparent;
+  color: #252d27;
+  font-size: 16px;
 }
-.login-box h2 {
-  margin: 0 0 28px;
-  font-size: 26px;
+.login-box .field input::placeholder {
+  color: #7e847f;
 }
-.login-submit {
+.login-box .field small {
+  color: #68716a;
+  font-size: 12px;
+}
+.login-box .login-submit {
+  min-height: 48px;
   margin-top: 4px;
   justify-content: center;
-  padding: 13px 17px;
+  padding: 12px 16px;
+  border-color: #244b35;
+  background: #244b35;
+  font-size: 16px;
+}
+.login-box .login-submit:hover {
+  border-color: #1b3d29;
+  background: #1b3d29;
 }
 .signup-toggle {
-  margin-top: 22px;
+  margin-top: 20px;
   text-align: center;
 }
 .signup-toggle button {
+  min-height: 32px;
   padding: 4px;
-  color: #496b4b;
-  font-size: 13px;
+  color: #244b35;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .login-note {
-  margin: 24px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  color: #737b73;
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #d6dcd6;
+  color: #5d655f;
   font-size: 12px;
   line-height: 1.7;
+  text-align: center;
 }
 @media (max-width: 650px) {
   .workspace-label {
@@ -1844,33 +1897,46 @@ td strong,
     font-size: 11px;
   }
   .login-page {
-    grid-template-columns: 1fr;
+    padding: 24px 16px;
+  }
+  .login-box {
+    border-radius: 12px;
   }
   .login-intro {
-    padding: 30px 26px;
+    padding: 26px 26px 24px;
   }
   .login-intro h1 {
-    font-size: 27px;
-    line-height: 1.45;
-    letter-spacing: -0.7px;
+    font-size: clamp(21px, 5.8vw, 27px);
+    line-height: 1.5;
+    letter-spacing: -0.6px;
   }
   .login-intro p {
-    margin-top: 16px;
-    font-size: 16px;
+    margin-top: 8px;
+    font-size: 15px;
   }
   .login-form-area {
-    padding: 36px 26px;
+    padding: 30px 26px 24px;
   }
-  .login-box h2 {
-    font-size: 23px;
+  .login-box .role-tabs button {
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .login-box .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .login-note {
+    font-size: 11px;
   }
 }
-
-@media (min-width: 651px) and (max-width: 1100px) {
+@media (max-width: 350px) {
+  .login-page {
+    padding: 16px 12px;
+  }
   .login-intro {
-    padding: 44px 36px;
+    padding-inline: 20px;
   }
   .login-form-area {
-    padding: 44px 32px;
+    padding-inline: 20px;
   }
 }

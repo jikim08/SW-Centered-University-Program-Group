@@ -32,23 +32,22 @@ export default function Login() {
   }
   return (
     <div className="login-page">
-      <section className="login-intro" aria-label="서비스 안내">
-        <div>
-          <h1>
+      <main className="login-box" aria-labelledby="login-title">
+        <header className="login-intro">
+          <h1 id="login-title">
             SW중심대학사업단
             <br />
-            지원금 신청
-            <br />
-            서류 관리
+            지원금 신청 서류 관리
           </h1>
           <p>전북대학교</p>
-        </div>
-      </section>
-      <section className="login-form-area">
-        <div className="login-box">
-          <h2>{register ? "학생 회원가입" : "로그인"}</h2>
+        </header>
+        <section
+          className="login-form-area"
+          aria-label={register ? "학생 회원가입" : "로그인"}
+        >
+          {register && <h2>학생 회원가입</h2>}
           {!register && (
-            <div className="role-tabs">
+            <div className="role-tabs" role="group" aria-label="로그인 권한">
               {[
                 ["STUDENT", "학생"],
                 ["PROFESSOR", "교수"],
@@ -56,6 +55,8 @@ export default function Login() {
               ].map(([r, text]) => (
                 <button
                   key={r}
+                  type="button"
+                  aria-pressed={role === r}
                   onClick={() => {
                     setRole(r);
                     setError("");
@@ -138,8 +139,8 @@ export default function Login() {
           <p className="login-note">
             교수·사업 담당자 계정은 관리자가 발급합니다.
           </p>
-        </div>
-      </section>
+        </section>
+      </main>
     </div>
   );
 }
