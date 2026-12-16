@@ -9,8 +9,6 @@ import {
   Wallet,
   LogOut,
   ChevronRight,
-  CircleHelp,
-  ArrowUpRight,
 } from "lucide-react";
 import { useAuth } from "../auth";
 const roles = { STUDENT: "학생", PROFESSOR: "교수", MANAGER: "사업 담당자" };
@@ -42,13 +40,9 @@ export default function Layout() {
           <span className="brand-icon">
             <Layers3 size={23} />
           </span>
-          <span>
-            SW지원<small>SW UNIVERSITY</small>
-          </span>
+          <span>SW지원</span>
         </NavLink>
-        <div className="workspace-label">
-          WORKSPACE <span>{roles[user.role]}</span>
-        </div>
+        <div className="workspace-label">{roles[user.role]} 메뉴</div>
         <nav aria-label="주 메뉴">
           {menus.map((m) => (
             <NavLink
@@ -66,17 +60,6 @@ export default function Layout() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <CircleHelp size={19} />
-            <strong>신청 전 확인하세요</strong>
-            <p>
-              사업 참여 승인 후<br />
-              지원금을 신청할 수 있어요.
-            </p>
-            <NavLink to="/programs">
-              사업 둘러보기 <ArrowUpRight size={14} />
-            </NavLink>
-          </div>
           <div className="profile">
             <div className="avatar">{user.name.slice(0, 1)}</div>
             <div>
@@ -94,7 +77,7 @@ export default function Layout() {
       <div className="workspace">
         <header className="topbar">
           <div>
-            워크스페이스 <ChevronRight size={14} />
+            SW중심대학 <ChevronRight size={14} />
             <strong>{current.text}</strong>
           </div>
           <span className="top-user">
@@ -105,10 +88,7 @@ export default function Layout() {
         <main className="content">
           <Outlet />
         </main>
-        <footer>
-          SW중심대학 사업 지원 시스템{" "}
-          <span>사업 참여부터 지원금 지급까지, 한곳에서.</span>
-        </footer>
+        <footer>SW중심대학 사업 지원 시스템</footer>
       </div>
     </div>
   );

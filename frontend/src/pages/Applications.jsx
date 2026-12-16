@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Plus, FileCheck2, Clock3 } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { useAuth } from "../auth";
 import { money, TYPES } from "../api";
 import {
@@ -47,15 +47,6 @@ export default function Applications({ signatures = false, payments = false }) {
                 ? "신청 목록"
                 : "지원금 신청 확인"
         }
-        text={
-          payments
-            ? "승인된 신청의 지급 예정과 실제 지급 내역을 관리하세요."
-            : signatures
-              ? "배정된 신청서를 검토하고 서명 또는 거절해주세요."
-              : user.role === "STUDENT"
-                ? "신청서의 진행 상황과 지급 내역을 한눈에 확인하세요."
-                : "담당 사업에 최종 제출된 신청서를 확인하고 심사하세요."
-        }
       >
         {user.role === "STUDENT" && (
           <Link to="/applications/new" className="btn primary">
@@ -64,18 +55,6 @@ export default function Applications({ signatures = false, payments = false }) {
         )}
       </PageHead>
       {signatures && <SignatureProfile />}
-      <div className="notice soft">
-        <FileCheck2 size={19} />
-        <p>
-          {payments
-            ? "이 서비스는 지급 정보를 기록합니다. 실제 송금은 사업 담당자가 별도로 진행합니다."
-            : signatures
-              ? "서명 완료 후 학생이 최종 제출해야 담당자 심사가 시작됩니다."
-              : user.role === "STUDENT"
-                ? "교수 서명을 받은 뒤 최종 제출을 완료해주세요. 제출한 신청서는 취소할 수 없습니다."
-                : "임시저장·서명 대기 상태의 신청서는 심사 목록에 포함되지 않습니다."}
-        </p>
-      </div>
       <section className="panel list-panel">
         <Filters {...filters} states={states} />
         <Remote state={state}>
@@ -166,11 +145,6 @@ export default function Applications({ signatures = false, payments = false }) {
           )}
         </Remote>
       </section>
-      <div className="footnote">
-        <Clock3 size={14} />
-        신청서 상태는 처리 결과에 따라 갱신됩니다. 최신 결과는 목록을 다시 열어
-        확인하세요.
-      </div>
     </>
   );
 }

@@ -43,7 +43,6 @@ export default function Participations({ programId }) {
     <section className="panel participation-panel">
       <div className="section-title">
         <h2>참여 신청 관리</h2>
-        <span>승인된 학생이 지원금을 신청할 수 있습니다</span>
       </div>
       <Filters {...filters} states={["PENDING", "APPROVED", "REJECTED"]} />
       <Remote state={state}>

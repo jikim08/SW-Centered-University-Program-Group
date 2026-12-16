@@ -37,11 +37,7 @@ export default function ProgramDetail() {
       <Remote state={state}>
         {(p) => (
           <>
-            <PageHead
-              eyebrow="지원 사업 안내"
-              title={p.title}
-              text={`사업 담당자 · ${p.manager_name}`}
-            >
+            <PageHead title={p.title}>
               <Badge status={p.status} />
               {user.role === "MANAGER" && (
                 <Link to={`/programs/${id}/edit`} className="btn">
@@ -55,6 +51,10 @@ export default function ProgramDetail() {
                 <h2>사업 소개</h2>
                 <p className="prose">{p.description}</p>
                 <div className="info-grid">
+                  <div>
+                    <span>사업 담당자</span>
+                    <strong>{p.manager_name}</strong>
+                  </div>
                   <div>
                     <span>모집 마감일</span>
                     <strong>{p.recruitment_end}</strong>
@@ -91,18 +91,7 @@ export default function ProgramDetail() {
                 </div>
               </section>
               <aside className="panel apply-panel">
-                <div className="eyebrow">YOUR APPLICATION</div>
-                <h2>사업 참여와 지원금 신청</h2>
-                <ol className="simple-steps">
-                  <li>사업 참여 신청</li>
-                  <li>담당자 참여 승인</li>
-                  <li>
-                    {p.signature_required
-                      ? "신청서 작성 및 교수 서명"
-                      : "지원금 신청서 작성"}
-                  </li>
-                  <li>최종 제출 및 심사</li>
-                </ol>
+                <h2>참여 신청</h2>
                 {user.role === "STUDENT" ? (
                   <>
                     <div className="participation-status">

@@ -15,10 +15,7 @@ export default function ProgramEditor() {
   return (
     <>
       <Back to={id ? `/programs/${id}` : "/programs"} />
-      <PageHead
-        title={id ? "사업 수정" : "새 사업 등록"}
-        text="모집 일정과 지원 유형별 기준을 설정해주세요."
-      />
+      <PageHead title={id ? "사업 수정" : "새 사업 등록"} />
       <Remote state={state}>
         {(data) => <Editor initial={id ? data : null} id={id} />}
       </Remote>
@@ -103,9 +100,6 @@ function Editor({ initial, id }) {
       </label>
       <hr />
       <h2>지원 유형과 금액 기준</h2>
-      <p className="muted">
-        선택한 유형만 신청할 수 있습니다. 기준은 최종 제출 시 보존됩니다.
-      </p>
       <div className="type-limit-grid">
         {Object.entries(TYPES).map(([type, label]) => {
           const t = types.find((t) => t.type === type);

@@ -108,15 +108,11 @@ export function Badge({ status, children }) {
     </span>
   );
 }
-export function PageHead({ eyebrow = "SW중심대학", title, text, children }) {
+export function PageHead({ title, children }) {
   return (
     <div className="page-head">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1>{title}</h1>
-        {text && <p>{text}</p>}
-      </div>
-      <div className="head-actions">{children}</div>
+      <h1>{title}</h1>
+      {children && <div className="head-actions">{children}</div>}
     </div>
   );
 }

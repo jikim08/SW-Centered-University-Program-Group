@@ -20,11 +20,7 @@ export default function GrantEditor() {
   return (
     <>
       <Back to={id ? `/applications/${id}` : "/applications"} />
-      <PageHead
-        eyebrow="지원금 신청"
-        title={id ? "신청서 수정" : "새 지원금 신청"}
-        text="내용을 작성해 임시저장한 뒤, 상세 화면에서 서명 요청과 최종 제출을 진행하세요."
-      />
+      <PageHead title={id ? "신청서 수정" : "새 지원금 신청"} />
       <Remote state={state}>
         {(data) => (
           <Editor
@@ -92,7 +88,6 @@ function Editor({ initial, programs, defaultProgram }) {
       <div className="stack">
         <section className="panel stack">
           <div className="form-section-title">
-            <span>01</span>
             <h2>사업과 신청자</h2>
           </div>
           <Field label="지원 사업" required>
@@ -192,7 +187,6 @@ function Editor({ initial, programs, defaultProgram }) {
         </section>
         <section className="panel stack">
           <div className="form-section-title">
-            <span>02</span>
             <h2>공통 신청 정보</h2>
           </div>
           <Field label="신청 제목" required>
@@ -245,7 +239,6 @@ function Editor({ initial, programs, defaultProgram }) {
         {type && (
           <section className="panel stack">
             <div className="form-section-title">
-              <span>03</span>
               <h2>{TYPES[type]} 상세 정보</h2>
             </div>
             <TypeFields type={type} value={details} onChange={setDetails} />
@@ -253,7 +246,6 @@ function Editor({ initial, programs, defaultProgram }) {
         )}
         <section className="panel stack">
           <div className="form-section-title">
-            <span>04</span>
             <h2>증빙자료</h2>
           </div>
           <EvidenceUpload
@@ -281,7 +273,6 @@ function Editor({ initial, programs, defaultProgram }) {
         </div>
       </div>
       <aside className="panel form-summary">
-        <div className="eyebrow">APPLICATION SUMMARY</div>
         <h2>신청 내용 요약</h2>
         <div className="summary-row">
           <span>지원 유형</span>

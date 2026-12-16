@@ -19,11 +19,10 @@ export default function GrantDetail() {
       <Remote state={state}>
         {(app) => (
           <>
-            <PageHead
-              eyebrow={`지원금 신청서 · #${String(app.id).padStart(4, "0")}`}
-              title={app.title}
-              text={`${app.student_name} · ${app.program_title}`}
-            >
+            <PageHead title={app.title}>
+              <span className="application-number">
+                신청번호 {String(app.id).padStart(4, "0")}
+              </span>
               <span className="version-pill">v{app.version}</span>
               <Badge status={app.status} />
             </PageHead>
@@ -124,8 +123,7 @@ export default function GrantDetail() {
               </div>
               <aside className="stack sticky-aside">
                 <section className="panel amount-panel">
-                  <div className="eyebrow">REQUESTED AMOUNT</div>
-                  <span className="muted">신청 금액</span>
+                  <h2>신청 금액</h2>
                   <div className="summary-amount">{money(app.amount)}</div>
                   <div className="summary-row">
                     <span>증빙자료</span>

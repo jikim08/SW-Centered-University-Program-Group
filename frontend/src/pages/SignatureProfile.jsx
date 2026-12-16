@@ -27,13 +27,7 @@ export default function SignatureProfile() {
     <section className="panel signature-profile">
       <div className="signature-profile-copy">
         <PenLine size={22} />
-        <div>
-          <h3>내 서명 이미지</h3>
-          <p>
-            개별 신청서에서 직접 서명할 때 사용됩니다. 교체해도 과거 서명은
-            보존됩니다.
-          </p>
-        </div>
+        <h2>내 서명 이미지</h2>
       </div>
       <Remote state={state}>
         {(f) => (

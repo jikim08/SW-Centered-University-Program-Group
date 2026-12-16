@@ -80,7 +80,7 @@ test("학생 가입부터 참여 승인, 교수 서명, 최종 제출, 심사와
   await student
     .getByLabel("비밀번호", { exact: false })
     .fill("StudentPass2026!");
-  await student.getByRole("button", { name: "가입하고 시작하기" }).click();
+  await student.getByRole("button", { name: "회원가입", exact: true }).click();
   await expect(
     student.getByRole("heading", { name: "사업 목록", exact: true }),
   ).toBeVisible();

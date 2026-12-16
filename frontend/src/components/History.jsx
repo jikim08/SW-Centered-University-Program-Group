@@ -62,9 +62,6 @@ export function Revisions({ revisions }) {
   return (
     <section className="panel">
       <h2>제출 당시 신청서</h2>
-      <p className="muted">
-        제출 당시 내용과 적용 기준은 이후 수정과 관계없이 보존됩니다.
-      </p>
       {revisions.map((r) => {
         const rules = JSON.parse(r.rules);
         const snapshot = JSON.parse(r.content);
