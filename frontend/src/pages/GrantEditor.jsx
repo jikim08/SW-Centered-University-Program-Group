@@ -30,11 +30,7 @@ export default function GrantEditor() {
           <Editor
             key={id || "new"}
             initial={id ? data : null}
-            programs={
-              id
-                ? null
-                : data
-            }
+            programs={id ? null : data}
             defaultProgram={params.get("program")}
           />
         )}
