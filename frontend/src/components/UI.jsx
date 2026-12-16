@@ -13,22 +13,49 @@ import {
 import { Link } from "react-router-dom";
 import { api, STATES } from "../api";
 export function useLoad(path, revision = 0) {
-  const [state, setState] = useState({ loading: true, data: null, error: "" });
+  const [state, setState] = useState({
+    requestKey: null,
+    loading: true,
+    data: null,
+    error: "",
+  });
   const [retry, setRetry] = useState(0);
+  const requestKey = JSON.stringify([path, revision, retry]);
   useEffect(() => {
     let active = true;
-    setState({ loading: true, data: null, error: "" });
+    setState({ requestKey, loading: Boolean(path), data: null, error: "" });
+    if (!path) return;
     api(path)
-      .then((data) => active && setState({ loading: false, data, error: "" }))
+      .then(
+        (data) =>
+          active && setState({ requestKey, loading: false, data, error: "" }),
+      )
       .catch(
         (e) =>
-          active && setState({ loading: false, data: null, error: e.message }),
+          active &&
+          setState({
+            requestKey,
+            loading: false,
+            data: null,
+            error: e.message,
+          }),
       );
     return () => {
       active = false;
     };
-  }, [path, revision, retry]);
-  return { ...state, retry: () => setRetry((n) => n + 1) };
+  }, [path, requestKey]);
+
+  // Effects run after rendering, so old data must be hidden during that render too.
+  const current =
+    state.requestKey === requestKey
+      ? state
+      : { loading: Boolean(path), data: null, error: "" };
+  return {
+    loading: current.loading,
+    data: current.data,
+    error: current.error,
+    retry: () => setRetry((n) => n + 1),
+  };
 }
 const ToastContext = createContext();
 export function ToastProvider({ children }) {
@@ -74,7 +101,7 @@ export function ErrorState({ message, retry }) {
       <h3>정보를 불러오지 못했습니다</h3>
       <p>{message}</p>
       {retry && (
-        <button className="btn" onClick={retry}>
+        <button type="button" className="btn" onClick={retry}>
           다시 시도
         </button>
       )}

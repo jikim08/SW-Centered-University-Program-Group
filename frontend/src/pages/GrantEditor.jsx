@@ -48,7 +48,7 @@ function Editor({ initial, programs, defaultProgram }) {
     [busy, setBusy] = useState(false),
     [uploading, setUploading] = useState(false),
     [error, setError] = useState("");
-  const pState = useLoad(program ? `/programs/${program}` : "/auth/me"),
+  const pState = useLoad(program ? `/programs/${program}` : null),
     professors = useLoad("/professors");
   const total = calculatedAmount(type, details, amount);
   const manual = ["MEETING", "EXPERT"].includes(type);
@@ -119,9 +119,9 @@ function Editor({ initial, programs, defaultProgram }) {
               승인을 받아주세요.
             </div>
           )}
-          <Remote state={pState}>
-            {(p) =>
-              program ? (
+          {program && (
+            <Remote state={pState}>
+              {(p) => (
                 <>
                   <Field label="지원금 유형" required>
                     <select
@@ -163,9 +163,9 @@ function Editor({ initial, programs, defaultProgram }) {
                     </Field>
                   )}
                 </>
-              ) : null
-            }
-          </Remote>
+              )}
+            </Remote>
+          )}
           <div className="applicant-strip">
             <div>
               <span>신청자</span>
