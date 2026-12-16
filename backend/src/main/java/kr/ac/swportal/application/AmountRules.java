@@ -5,10 +5,11 @@ import java.util.*;
 import kr.ac.swportal.common.*;
 import static kr.ac.swportal.common.ApiException.check;
 public final class AmountRules {
+ private static final Map<String,String> LABELS=Map.ofEntries(Map.entry("meeting_name","회의명"),Map.entry("place","회의 장소"),Map.entry("participants","참석자 명단"),Map.entry("minutes","회의 내용"),Map.entry("expert_name","전문가 이름"),Map.entry("affiliation","소속"),Map.entry("work","활용 내용"),Map.entry("datetime","활용 일시"),Map.entry("hours","활용 시간"),Map.entry("name","품목명"),Map.entry("software_name","소프트웨어명"),Map.entry("usage","사용 내용"),Map.entry("destination","출장지"),Map.entry("travel_purpose","출장 목적"),Map.entry("other_reason","기타 비용 사유"));
  private AmountRules(){}
  static String text(Map<String,Object> d,String k){return Objects.toString(d.get(k),"").trim();}
  static long number(Map<String,Object> d,String k){String s=text(d,k);if(s.isEmpty())return 0;try{return new BigDecimal(s).longValueExact();}catch(Exception e){throw new ApiException(400,"수량과 금액은 정수로 입력해주세요.");}}
- static void required(Map<String,Object> d,String...keys){for(var k:keys)check(!text(d,k).isBlank(),400,"유형별 필수 입력을 확인해주세요: "+k);}
+ static void required(Map<String,Object> d,String...keys){for(var k:keys)check(!text(d,k).isBlank(),400,LABELS.getOrDefault(k,k)+"을(를) 입력해주세요.");}
  public static long calculate(String type,Map<String,Object> d,long entered,boolean strict){
   check(entered>=0&&entered<=100000000,400,"신청 금액 범위를 확인해주세요.");long amount=entered;
   switch(type){

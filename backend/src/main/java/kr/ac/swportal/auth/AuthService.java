@@ -9,8 +9,9 @@ public class AuthService {
  private final UserRepository users;private final PasswordEncoder encoder;private final JwtTokens tokens;
  public AuthService(UserRepository users,PasswordEncoder encoder,JwtTokens tokens){this.users=users;this.encoder=encoder;this.tokens=tokens;}
  @Transactional public Map<String,Object> register(AuthController.Register r){
+  ApiException.check(r.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72,400,"비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.");
   ApiException.check(users.byEmail(r.email().trim()).isEmpty(),409,"이미 가입된 이메일입니다.");
-  long id=users.create(r.email().trim().toLowerCase(),encoder.encode(r.password()),r.name().trim(),"STUDENT",r.student_number().trim(),r.department().trim());
+  long id=users.create(r.email().trim().toLowerCase(java.util.Locale.ROOT),encoder.encode(r.password()),r.name().trim(),"STUDENT",r.student_number().trim(),r.department().trim());
   return Map.of("token",tokens.issue(id),"user",users.byId(id));
  }
  public Map<String,Object> login(AuthController.Login r){

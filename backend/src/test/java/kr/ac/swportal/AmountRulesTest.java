@@ -15,6 +15,6 @@ class AmountRulesTest {
   assertThatThrownBy(()->AmountRules.calculate("MEETING",Map.of("meeting_name","회의","place","학교","participants","가,나","minutes","논의","attendee_count",3),50000,true)).hasMessageContaining("인원");
   assertThatThrownBy(()->AmountRules.calculate("TRAVEL",Map.of("transport",-1),0,false)).hasMessageContaining("0 이상");
   assertThatThrownBy(()->AmountRules.calculate("MATERIAL",Map.of("items",List.of(Map.of("name","센서","quantity","1.5","unit_price",5000))),0,true)).hasMessageContaining("정수");
-  assertThatThrownBy(()->AmountRules.calculate("TRAVEL",Map.of("destination","서울","travel_purpose","회의","other",100),100,true)).hasMessageContaining("other_reason");
+  assertThatThrownBy(()->AmountRules.calculate("TRAVEL",Map.of("destination","서울","travel_purpose","회의","other",100),100,true)).hasMessageContaining("기타 비용 사유");
  }
 }

@@ -23,4 +23,11 @@ class HttpSecurityTest {
   mvc.perform(post("/api/programs").header("Authorization","Bearer "+token).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("title","사업","description","설명","recruitment_end","2027-01-01","end_date","2027-02-01","signature_required",false,"types",List.of(Map.of("type","MEETING","max_amount",300000)))))).andExpect(status().isForbidden());
   mvc.perform(get("/api/programs?page=0").header("Authorization","Bearer "+token)).andExpect(status().isBadRequest());
  }
+ @Test void malformedDatesReturnValidationError()throws Exception{
+  var tokenUser=usersForDates();
+  mvc.perform(post("/api/programs").header("Authorization","Bearer "+tokenUser).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("title","사업","description","설명","recruitment_end","not-a-date","end_date","2027-02-01","signature_required",false,"types",List.of(Map.of("type","MEETING","max_amount",300000)))))).andExpect(status().isBadRequest());
+ }
+ @Autowired UserRepository users;@Autowired JwtTokens tokens;
+ String usersForDates(){return tokens.issue(users.create(UUID.randomUUID()+"@test.kr","hash","담당자","MANAGER",null,"SW"));}
+
 }
