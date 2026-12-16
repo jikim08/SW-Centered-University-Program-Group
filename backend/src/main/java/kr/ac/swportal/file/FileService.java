@@ -21,7 +21,7 @@ public class FileService {
   check(png||jpeg||pdf&&!kind.equals("SIGNATURE"),400,"PNG, JPEG, PDF만 가능합니다. 서명은 이미지로 등록해주세요.");
   mime=png?"image/png":jpeg?"image/jpeg":"application/pdf";
   if(!pdf){try(var in=ImageIO.createImageInputStream(new ByteArrayInputStream(data))){var readers=ImageIO.getImageReaders(in);check(readers.hasNext(),400,"읽을 수 없는 이미지입니다.");var reader=readers.next();try{reader.setInput(in);check((long)reader.getWidth(0)*reader.getHeight(0)<=20000000,400,"이미지 해상도가 너무 큽니다.");}finally{reader.dispose();}}}
-  String id=UUID.randomUUID().toString();String name=Objects.toString(file.getOriginalFilename(),"첨부파일").replaceAll("[\r\n/\\]","_");if(name.length()>150)name=name.substring(name.length()-150);
+  String id=UUID.randomUUID().toString();String name=Objects.toString(file.getOriginalFilename(),"첨부파일").replace('\r','_').replace('\n','_').replace('/','_').replace('\\','_');if(name.length()>150)name=name.substring(name.length()-150);
   repo.create(id,a,kind,name,mime,data);if(kind.equals("SIGNATURE"))repo.currentSignature(a.id(),id);
   return Map.of("id",id,"name",name,"mime",mime,"size",data.length);
  }
