@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Layers3, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { post } from "../api";
 import { useAuth } from "../auth";
 import { Field } from "../components/UI";
@@ -32,15 +32,21 @@ export default function Login() {
   }
   return (
     <div className="login-page">
-      <header className="login-header">
-        <span className="brand-icon">
-          <Layers3 size={22} />
-        </span>
-        <span>SW중심대학 지원금 신청 관리</span>
-      </header>
+      <section className="login-intro" aria-label="서비스 안내">
+        <div>
+          <h1>
+            SW중심대학사업단
+            <br />
+            지원금 신청
+            <br />
+            서류 관리
+          </h1>
+          <p>전북대학교</p>
+        </div>
+      </section>
       <section className="login-form-area">
         <div className="login-box">
-          <h1>{register ? "학생 회원가입" : "로그인"}</h1>
+          <h2>{register ? "학생 회원가입" : "로그인"}</h2>
           {!register && (
             <div className="role-tabs">
               {[
