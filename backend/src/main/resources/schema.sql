@@ -57,3 +57,5 @@ CREATE INDEX IF NOT EXISTS idx_app_student ON applications(student_id,status);
 CREATE INDEX IF NOT EXISTS idx_app_professor ON applications(professor_id,status);
 CREATE INDEX IF NOT EXISTS idx_app_program ON applications(program_id,status);
 CREATE INDEX IF NOT EXISTS idx_history_app ON application_history(application_id,id);
+
+CREATE TABLE IF NOT EXISTS file_grants (application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE, file_id TEXT NOT NULL REFERENCES files(id), PRIMARY KEY(application_id,file_id));
