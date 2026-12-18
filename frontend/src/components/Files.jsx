@@ -8,26 +8,31 @@ import {
 } from "lucide-react";
 import { api, download, upload } from "../api";
 import { useToast } from "./UI";
-export function PrivateImage({ id, alt, className = "" }) {
-  const [src, setSrc] = useState(""),
-    [error, setError] = useState("");
+export function usePrivateImage(path) {
+  const [image, setImage] = useState(null);
   useEffect(() => {
-    let active = true,
-      url;
-    setSrc("");
-    setError("");
-    if (id)
-      api(`/files/${id}`, { blob: true })
-        .then((b) => {
-          url = URL.createObjectURL(b);
-          if (active) setSrc(url);
-        })
-        .catch((e) => active && setError(e.message));
+    setImage(null);
+    if (!path) return;
+    const controller = new AbortController();
+    let url;
+    api(path, { blob: true, signal: controller.signal })
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setImage({ path, src: url });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setImage({ path, error: error.message });
+      });
     return () => {
-      active = false;
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id]);
+  }, [path]);
+  return image?.path === path ? image : {};
+}
+export function PrivateImage({ id, alt, className = "" }) {
+  const { src, error } = usePrivateImage(id ? `/files/${id}` : null);
   return error ? (
     <span className="inline-error">{error}</span>
   ) : src ? (

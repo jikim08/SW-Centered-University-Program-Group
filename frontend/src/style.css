@@ -451,6 +451,24 @@ footer {
   border-radius: 4px;
   background: var(--surface-subtle);
 }
+.program-thumbnail-field {
+  display: grid;
+  gap: 10px;
+}
+.program-thumbnail-field .program-photo {
+  max-width: 260px;
+  grid-row: auto;
+  aspect-ratio: 16 / 9;
+}
+.program-thumbnail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: var(--text-control);
+  overflow-wrap: anywhere;
+}
 .program-entry h2 {
   font-size: 20px;
   line-height: 1.4;

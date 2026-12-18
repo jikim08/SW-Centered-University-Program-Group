@@ -6,6 +6,7 @@ import { STATES } from "../api";
 import campusPhoto from "../assets/jbnu-campus.jpg";
 import collaborationPhoto from "../assets/program-collaboration.jpg";
 import openSourcePhoto from "../assets/program-open-source.jpg";
+import { usePrivateImage } from "../components/Files";
 import {
   Badge,
   Empty,
@@ -30,12 +31,15 @@ const participationLabels = {
 function ProgramRow({ program, showParticipation }) {
   const { id, title, recruitment_end, signature_required, status } = program;
   const participation = program.participation_status || "NONE";
+  const { src } = usePrivateImage(
+    program.has_thumbnail ? `/programs/${id}/thumbnail` : null,
+  );
   return (
     <li>
       <Link to={`/programs/${id}`} className="program-entry">
         <img
           className="program-photo"
-          src={demoProgramPhotos.get(title) ?? campusPhoto}
+          src={src || (demoProgramPhotos.get(title) ?? campusPhoto)}
           alt=""
           loading="lazy"
           decoding="async"

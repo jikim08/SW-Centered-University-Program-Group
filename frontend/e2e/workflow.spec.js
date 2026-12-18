@@ -33,6 +33,56 @@ async function openApplication(page, title, menu = "지원금 신청 확인") {
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
 }
+
+test("사업 썸네일을 등록·교체·삭제하고 학생 목록에서 확인", async ({ browser }) => {
+  test.skip(!password, "E2E_DEMO_PASSWORD 환경변수를 설정하세요.");
+  const manager = await browser.newPage();
+  const student = await browser.newPage();
+  const title = `썸네일 확인 사업 ${Date.now()}`;
+
+  await login(manager, "사업 담당자", "manager@sw.ac.kr");
+  await manager.getByRole("link", { name: "사업 등록", exact: true }).click();
+  await manager.getByLabel("사업명").fill(title);
+  await manager.getByLabel("사업 설명").fill("사업 썸네일 확인용 사업");
+  await manager.getByLabel("모집 마감일").fill(futureDate(10));
+  await manager.getByLabel("사업 종료일").fill(futureDate(30));
+  const uploadThumbnail = manager.getByLabel("썸네일 이미지", { exact: true });
+  await uploadThumbnail.setInputFiles("src/assets/favicon.png");
+  const preview = manager.getByRole("img", { name: "썸네일 미리보기" });
+  await expect(preview).toBeVisible();
+  const saveProgram = manager.getByRole("button", { name: "사업 저장", exact: true });
+  await saveProgram.click();
+  const programHeading = manager.getByRole("heading", { name: title, exact: true });
+  await expect(programHeading).toBeVisible();
+
+  await login(student, "학생", "student@sw.ac.kr");
+  const photo = student.getByRole("link")
+    .filter({ has: student.getByRole("heading", { name: title, exact: true }) })
+    .locator("img");
+  await expect(photo).toHaveAttribute("src", /^blob:/);
+  await expect.poll(() => photo.evaluate((img) => img.naturalWidth)).toBe(64);
+
+  const editProgram = manager.getByRole("link", { name: "사업 수정", exact: true });
+  await editProgram.click();
+  await expect(preview).toBeVisible();
+  await uploadThumbnail.setInputFiles("src/assets/program-open-source.jpg");
+  await saveProgram.click();
+  await expect(programHeading).toBeVisible();
+  await student.reload();
+  await expect(photo).toHaveAttribute("src", /^blob:/);
+  await expect.poll(() => photo.evaluate((img) => img.naturalWidth)).toBe(640);
+
+  await editProgram.click();
+  await manager.getByRole("button", { name: "썸네일 삭제", exact: true }).click();
+  await expect(preview).toBeHidden();
+  await saveProgram.click();
+  await expect(programHeading).toBeVisible();
+  await student.reload();
+  await expect(photo).toHaveAttribute("src", /jbnu-campus/);
+  await manager.close();
+  await student.close();
+});
+
 test("학생 가입부터 참여 승인, 교수 서명, 최종 제출, 심사와 지급 완료", async ({
   browser,
 }) => {

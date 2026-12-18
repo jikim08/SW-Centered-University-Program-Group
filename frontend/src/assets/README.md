@@ -18,7 +18,7 @@
 
 - `program-collaboration.jpg`는 시연용 산학협력 사업에 사용합니다. [Annie Spratt, Unsplash](https://unsplash.com/photos/QckxruozjRg)
 - `program-open-source.jpg`는 시연용 오픈소스 역량 강화 사업에 사용합니다. [Mohammad Rahmani, Unsplash](https://unsplash.com/photos/8qEB0fTe9Vw)
-- 다른 사업에는 전북대학교 캠퍼스 사진을 기본 이미지로 표시합니다.
+- 담당자가 등록한 썸네일을 우선 표시합니다. 등록한 이미지가 없는 경우 위 시연 사업의 예시 사진 또는 전북대학교 캠퍼스 사진이 표시됩니다.
 
 # 서비스 아이콘
 

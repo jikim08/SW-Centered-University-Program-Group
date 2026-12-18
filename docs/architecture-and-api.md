@@ -25,7 +25,7 @@ Controller는 입력 DTO와 인증 주체를 받아 Service에 위임합니다. 
 |---|---|---|
 | 로그인·회원가입 | `/` | 역할별 로그인, 학생 계정 생성 |
 | 사업 목록·상세 | `/programs`, `/programs/:id` | 사업명 검색, 모집 상태 필터, 10건 단위 페이지 이동, 참여 신청·심사 |
-| 사업 등록·수정 | `/programs/new`, `/programs/:id/edit` | 담당 사업의 일정, 지원 유형별 한도, 교수 서명 요건 설정 |
+| 사업 등록·수정 | `/programs/new`, `/programs/:id/edit` | 담당 사업의 썸네일, 일정, 지원 유형별 한도, 교수 서명 요건 설정 |
 | 지원금 신청·수정 | `/applications/new`, `/applications/:id/edit` | 승인된 사업 선택, 유형별 양식, 증빙 첨부, 임시저장 |
 | 신청 목록·신청 확인 | `/applications` | 학생 본인의 신청 또는 담당 사업의 제출 신청 조회 |
 | 서명 요청 목록 | `/signatures` | 배정 요청 및 처리 이력 조회, 교수 서명 이미지 관리 |
@@ -84,6 +84,7 @@ stateDiagram-v2
 |---|---|
 | users | 역할, 학생 정보, 해시 비밀번호 |
 | programs / program_types | 담당자, 일정, 서명 설정, 유형별 기준 |
+| program_thumbnails | 사업별 썸네일 1장, 이미지 형식과 본문 |
 | participations | 학생의 사업 참여와 승인 결과 |
 | applications | 신청서의 현재 내용·버전·상태 |
 | files / professor_profiles | 파일 본문 및 교수의 현재 서명 이미지 |
@@ -96,6 +97,8 @@ stateDiagram-v2
 외래키, 상태 CHECK, 신청·서명·제출 버전·지급 고유 제약을 사용합니다. 갱신은 현재 상태와 버전을 WHERE 조건에 포함합니다. 지급 정보/서명/상태 변경 후 이력 저장이 실패하면 같은 트랜잭션의 앞선 저장도 롤백합니다. 테스트에서는 SQLite 트리거로 중간 INSERT 실패를 주입하고, 동시 요청 2개 중 정확히 1개만 성공하는지 검증합니다.
 
 제출본은 현재 사업 설정이나 신청서 수정으로 덮어쓰지 않습니다. 파일은 현재 첨부에서 제거되어도 제출 이력에서 조회할 수 있도록 연결을 유지합니다. 파일의 URL에는 JWT를 넣지 않고 `Authorization` 헤더를 사용합니다. 다운로드는 기본 attachment, `no-store`, `nosniff`입니다. 교수 이미지 원본은 본인만 조회할 수 있고 실제 서명에 연결된 이미지는 해당 신청서 열람 권한이 있을 때만 제공됩니다.
+
+사업 썸네일은 PNG·JPEG로 최대 5MB까지 첨부합니다. 서버는 이미지 형식과 해상도를 확인하고 긴 변이 최대 640px인 썸네일을 저장합니다. 사업 정보와 이미지 등록·교체·삭제는 같은 트랜잭션으로 처리합니다. 기존 SQLite에서도 서버가 시작할 때 썸네일 테이블을 생성합니다.
 
 ## REST API
 
@@ -110,6 +113,7 @@ stateDiagram-v2
 | GET /api/programs | 사업 목록, 담당자는 본인 담당만 |
 | GET /api/programs/eligible | 참여 승인된 미종료 사업 전체, 학생 |
 | GET /api/programs/{id} | 사업 상세, 담당자는 본인 담당만 |
+| GET /api/programs/{id}/thumbnail | 해당 사업을 조회할 수 있는 계정에 썸네일 이미지 제공 |
 | POST /api/programs | 사업 등록, 담당자 |
 | PUT /api/programs/{id} | 담당 사업 수정 |
 | POST /api/programs/{id}/participations | 참여 신청, 학생 |
@@ -132,6 +136,8 @@ stateDiagram-v2
 | GET /api/signature-profile | 교수 본인의 현재 서명 이미지 메타데이터 |
 
 목록 쿼리는 `q`, `status`, `page`(1부터), `size`(1~50)이며 응답은 `{items,total,page,size}`입니다. 사업 목록 화면은 `size=10`, 신청·참여 목록 화면은 `size=8`을 요청합니다. 검색과 상태 필터를 바꾸면 첫 페이지부터 표시합니다. 사업은 사업명으로, 지원금 신청은 제목·신청자명·사업명으로 검색합니다. 참여 목록의 `program_id`, 신청 목록의 `payments=true`로 조회 범위를 더 좁힐 수 있습니다.
+
+사업 목록과 상세의 `has_thumbnail` 값이 1이면 인증된 썸네일 API로 이미지를 조회합니다. 등록·수정은 기존 JSON 요청을 지원합니다. 이미지를 함께 저장할 때는 `multipart/form-data`에서 `program`에 JSON 본문을, `thumbnail`에 이미지 파일을 보냅니다. 수정 폼에 `remove_thumbnail=true`를 보내면 이미지를 삭제하고 기본 사진을 사용합니다.
 
 ### 요청 예시
 

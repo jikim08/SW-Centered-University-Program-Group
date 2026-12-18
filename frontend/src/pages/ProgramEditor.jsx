@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { api, post, TYPES, today } from "../api";
+import { api, TYPES, today } from "../api";
+import { usePrivateImage } from "../components/Files";
 import {
   Back,
   Field,
@@ -30,20 +31,70 @@ function Editor({ initial, id }) {
   const [types, setTypes] = useState(
     initial?.types || [{ type: "MEETING", max_amount: 300000 }],
   );
+  const [thumbnail, setThumbnail] = useState(null);
+  const [removeThumbnail, setRemoveThumbnail] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [thumbnailError, setThumbnailError] = useState("");
+  const thumbnailInput = useRef(null);
+  const savedThumbnail = usePrivateImage(
+    id && initial?.has_thumbnail ? `/programs/${id}/thumbnail` : null,
+  );
+  const thumbnailSrc = thumbnail
+    ? preview?.file === thumbnail && preview.url
+    : removeThumbnail ? null : savedThumbnail.src;
+
+  useEffect(() => {
+    if (!thumbnail) return;
+    const url = URL.createObjectURL(thumbnail);
+    setPreview({ file: thumbnail, url });
+    return () => URL.revokeObjectURL(url);
+  }, [thumbnail]);
+
+  function selectThumbnail(e) {
+    const file = e.currentTarget.files[0];
+    if (!file) return;
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+      e.currentTarget.value = "";
+      setThumbnail(null);
+      setThumbnailError("썸네일은 1바이트 이상 5MB 이하만 가능합니다.");
+      return;
+    }
+    if (file.type && !["image/png", "image/jpeg"].includes(file.type)) {
+      e.currentTarget.value = "";
+      setThumbnail(null);
+      setThumbnailError("썸네일은 PNG 또는 JPEG 이미지만 등록할 수 있습니다.");
+      return;
+    }
+    setThumbnail(file);
+    setRemoveThumbnail(false);
+    setThumbnailError("");
+  }
+
   async function save(e) {
     e.preventDefault();
     const values = Object.fromEntries(new FormData(e.currentTarget));
     setBusy(true);
     setError("");
     try {
-      const body = {
+      const program = {
         ...values,
         signature_required: values.signature_required === "on",
         types,
       };
-      const result = id
-        ? await api(`/programs/${id}`, { method: "PUT", body })
-        : await post("/programs", body);
+      let body = program;
+      if (thumbnail || removeThumbnail) {
+        body = new FormData();
+        body.append(
+          "program",
+          new Blob([JSON.stringify(program)], { type: "application/json" }),
+        );
+        if (thumbnail) body.append("thumbnail", thumbnail);
+        if (removeThumbnail) body.append("remove_thumbnail", "true");
+      }
+      const result = await api(id ? `/programs/${id}` : "/programs", {
+        method: id ? "PUT" : "POST",
+        body,
+      });
       toast("사업 정보를 저장했습니다.");
       nav(`/programs/${result.id}`);
     } catch (e) {
@@ -72,6 +123,54 @@ function Editor({ initial, id }) {
           defaultValue={initial?.description}
         />
       </Field>
+      <div className="program-thumbnail-field">
+        <Field label="썸네일 이미지" hint="PNG·JPEG · 최대 5MB">
+          <input
+            ref={thumbnailInput}
+            type="file"
+            accept="image/png,image/jpeg"
+            disabled={busy}
+            onChange={selectThumbnail}
+          />
+        </Field>
+        {thumbnailError && (
+          <p className="inline-error" role="alert">{thumbnailError}</p>
+        )}
+        {thumbnailSrc && (
+          <img src={thumbnailSrc} alt="썸네일 미리보기" className="program-photo" />
+        )}
+        {thumbnail ? (
+          <div className="program-thumbnail-actions">
+            <button
+              className="btn small"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                thumbnailInput.current.value = "";
+                setThumbnail(null);
+                setThumbnailError("");
+              }}
+            >
+              첨부 취소
+            </button>
+          </div>
+        ) : initial?.has_thumbnail && (
+          <div className="program-thumbnail-actions">
+            <button
+              className="btn small"
+              type="button"
+              disabled={busy}
+              onClick={() => setRemoveThumbnail((removed) => !removed)}
+            >
+              {removeThumbnail ? "삭제 취소" : "썸네일 삭제"}
+            </button>
+            {removeThumbnail && <span>저장하면 기본 이미지가 표시됩니다.</span>}
+            {!removeThumbnail && savedThumbnail.error && (
+              <span className="inline-error">{savedThumbnail.error}</span>
+            )}
+          </div>
+        )}
+      </div>
       <div className="form-grid">
         <Field label="모집 마감일" required>
           <input
