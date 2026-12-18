@@ -4,6 +4,8 @@
 
 React + Vite · Spring Boot + Java 21 · SQLite · JWT
 
+**JCloud 배포** [s.jedutools.io:23097](http://s.jedutools.io:23097/)
+
 ## 주요 기능
 
 | 역할 | 할 수 있는 일 |
@@ -183,6 +185,6 @@ SQLite 파일은 Compose의 `swportal-data` 볼륨에 저장됩니다. 배포 �
 ## 관련 문서
 
 - [설계 및 REST API](docs/architecture-and-api.md)
-- [발표 시연 안내](docs/demo.md)
+- [기능 확인 순서](docs/demo.md)
 - [구현 범위 및 검증 결과](docs/verification-report.md)
 - [화면 이미지 출처](frontend/src/assets/README.md)
