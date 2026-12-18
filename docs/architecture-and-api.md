@@ -19,6 +19,21 @@ backend/src/main/java/kr/ac/swportal/
 
 Controller는 입력 DTO와 인증 주체를 받아 Service에 위임합니다. Service는 역할·소유권·현재 상태·업무 기한을 검사하고 `@Transactional` 경계를 구성합니다. Repository만 SQL을 실행하며, 공통 `Store`는 JDBC 바인딩·조회·페이지네이션을 돕습니다. 날짜 경계는 Asia/Seoul, 이력 시각은 UTC로 저장하고 화면에서 한국 시간으로 표시합니다.
 
+## 화면과 역할
+
+| 화면 | 경로 | 주요 동작 |
+|---|---|---|
+| 로그인·회원가입 | `/` | 역할별 로그인, 학생 계정 생성 |
+| 사업 목록·상세 | `/programs`, `/programs/:id` | 사업명 검색, 모집 상태 필터, 10건 단위 페이지 이동, 참여 신청·심사 |
+| 사업 등록·수정 | `/programs/new`, `/programs/:id/edit` | 담당 사업의 일정, 지원 유형별 한도, 교수 서명 요건 설정 |
+| 지원금 신청·수정 | `/applications/new`, `/applications/:id/edit` | 승인된 사업 선택, 유형별 양식, 증빙 첨부, 임시저장 |
+| 신청 목록·신청 확인 | `/applications` | 학생 본인의 신청 또는 담당 사업의 제출 신청 조회 |
+| 서명 요청 목록 | `/signatures` | 배정 요청 및 처리 이력 조회, 교수 서명 이미지 관리 |
+| 지급 관리 | `/payments` | 승인·지급 예정·지급 완료 신청 조회 |
+| 신청 상세 | `/applications/:id` | 신청 내용, 교수 서명, 제출본, 처리 이력, 심사·지급 정보 조회 |
+
+로그인 후 사업 목록을 엽니다. 사업 행에는 사진, 모집 마감일, 교수 서명 필요 여부가 있으며 학생 계정에는 본인의 참여 상태도 표시합니다. 신청 상세의 처리 이력은 접힌 상태로 열립니다. 제목을 선택하면 처리자·시간·버전·사유가 표시됩니다.
+
 ## 상태와 규칙
 
 ```mermaid
@@ -30,7 +45,7 @@ stateDiagram-v2
   SIGNATURE_REJECTED --> DRAFT: 수정 저장
   SIGNATURE_REJECTED --> SIGNATURE_REQUESTED: 재요청
   SIGNED --> DRAFT: 수정 / 서명 무효화
-  DRAFT --> SUBMITTED: 서명 불필요 또는 현재 유효 서명
+  DRAFT --> SUBMITTED: 서명 불필요
   SIGNED --> SUBMITTED: 학생 최종 제출
   SUBMITTED --> APPROVED: 담당자 승인
   SUBMITTED --> REJECTED: 사유 및 수정 요청
@@ -39,16 +54,29 @@ stateDiagram-v2
   PAYMENT_SCHEDULED --> PAID: 실제 지급 정보 등록
 ```
 
-- 참여 상태는 `PENDING → APPROVED / REJECTED`이며 `(program_id, student_id)` 고유 제약으로 중복 신청을 차단합니다. 참여 반려 후 재신청은 이번 범위에 포함하지 않습니다.
+- 참여 상태는 `PENDING → APPROVED / REJECTED`이며 `(program_id, student_id)` 고유 제약으로 학생 한 명당 같은 사업에 참여 신청을 한 번씩 받습니다.
 - 마감일·종료일은 해당 날짜 **23:59:59 KST까지 유효**합니다. 사업 종료 다음 날부터 신규 작성·서명 요청·신규 제출·재제출을 차단합니다. 종료 전 최종 제출본의 심사·지급은 허용합니다. 수정 저장 자체는 종료 이후에도 가능하나 제출은 불가능합니다.
-- 사업별 설정은 교수 서명 필요 여부와 유형별 **신청 건당 금액 상한**입니다. 여러 신청 건을 허용하며 학생 누적 한도·사업 총예산은 적용하지 않습니다.
+- 사업에서는 교수 서명 필요 여부와 유형별 **신청 건당 금액 상한**을 설정합니다. 동일 사업에 여러 지원금 신청서를 작성할 수 있으며, 각 신청 건에 설정한 상한을 검사합니다.
 - 임시저장은 제목·사업·유형이 필요하고 나머지는 부분 저장할 수 있습니다. 서명 요청/제출 시 필수 내용·증빙·승인된 참여·현재 기준을 다시 검사합니다.
-- 회의비와 전문가활용비는 신청 금액을 입력합니다. 회의비는 참석 인원과 명단의 수를 검사하고, 전문가활용비는 일시와 양수 시간을 검사합니다.
-- 재료비/기타는 품목별 정수 수량 × 정수 단가를 합산합니다. SW비는 수량 × 단가이며 기간은 공통 사용 기간을 이용합니다. 출장비는 교통비·숙박비·식비·기타의 합이며 기타 비용이 있으면 사유가 필요합니다. 계산 유형의 클라이언트 총액은 신뢰하지 않습니다.
 - 금액은 원 단위 정수이며 최대 1억원, 음수·소수 금액/수량을 거절합니다. 사업 한도가 더 작으면 해당 한도가 우선입니다.
 - 수정 저장마다 버전이 1 증가하고 기존 서명은 무효화됩니다. 서명 요청 중에는 편집할 수 없습니다. 서명은 해당 교수·버전·이미지 파일 ID·시각을 기록합니다. 이미지 교체는 새 파일로 저장되어 과거 서명을 바꾸지 않습니다.
-- 최종 제출은 학생의 별도 행동입니다. 제출 이후 취소 API가 없습니다. 최초 제출 이력이 없는 `DRAFT`만 삭제할 수 있습니다.
-- 지급 예정액은 신청/승인 금액 이하, 실제 지급액은 예정액 이하로 기록합니다. 실제 지급일은 미래일 수 없습니다. 예정 변경·지급 취소/정정은 이번 범위 밖입니다.
+- 학생은 교수 서명 완료 이후 신청서 상세에서 최종 제출합니다. 서명 요건이 없는 사업은 임시저장 후 제출할 수 있습니다. 삭제는 최초 제출 이력이 없는 `DRAFT`에 한해 허용합니다.
+- 지급 예정액은 신청/승인 금액 이하, 실제 지급액은 예정액 이하로 기록합니다. 실제 지급일은 처리일 이전 또는 당일로 입력합니다.
+
+### 지원금 양식
+
+공통 항목은 사업, 지원 유형, 신청자 정보, 제목, 목적·내용, 사용 기간, 금액, 증빙입니다. 신청자 정보는 로그인한 학생의 계정에서 불러옵니다. 서명이 필요한 사업에는 담당 교수를 지정합니다.
+
+| 유형 | 추가 입력 | 금액·검증 |
+|---|---|---|
+| 회의비 | 회의명, 장소, 참석 인원, 명단, 회의 내용 | 금액 직접 입력. 쉼표 또는 줄바꿈으로 구분한 명단이 참석 인원과 일치해야 합니다. |
+| 전문가활용비 | 이름, 소속, 활용 내용, 일시, 시간 | 금액 직접 입력. 활용 시간은 양수입니다. |
+| 재료비 | 품목명, 수량, 단가 | 품목별 수량 × 단가의 합 |
+| SW비 | 소프트웨어명, 사용 목적, 수량, 단가 | 수량 × 단가. 이용 기간은 공통 사용 기간에 입력합니다. |
+| 출장비 | 출장 목적, 출장지, 교통비, 숙박비, 식비, 기타 비용·사유 | 비용 항목의 합. 기타 비용을 입력하면 사유가 필요합니다. 출장 기간은 공통 사용 기간에 입력합니다. |
+| 기타 | 사용 내용, 비용 항목명, 수량, 단가 | 항목별 수량 × 단가의 합 |
+
+계산 가능한 항목은 브라우저에서 미리 표시하고 서버가 원본 입력으로 재계산합니다. 증빙 파일은 PDF·PNG·JPEG, 교수 서명 이미지는 PNG·JPEG를 지원하며 한 파일의 크기는 최대 10MB입니다.
 
 ## 데이터 보존과 트랜잭션
 
@@ -103,30 +131,35 @@ stateDiagram-v2
 | GET /api/files/{id} | 권한 검사 후 파일 응답 |
 | GET /api/signature-profile | 교수 본인의 현재 서명 이미지 메타데이터 |
 
-목록 쿼리: `q`, `status`, `page`(1부터), `size`(1~50). 참여 목록은 `program_id`, 신청 목록은 `payments=true`를 추가할 수 있습니다. 응답은 `{items,total,page,size}`입니다. 검색은 제목/학생 이름/사업명 등 해당 목록 필드에 적용하며, 서버에서 권한 조건과 함께 페이지네이션합니다.
+목록 쿼리는 `q`, `status`, `page`(1부터), `size`(1~50)이며 응답은 `{items,total,page,size}`입니다. 사업 목록 화면은 `size=10`, 신청·참여 목록 화면은 `size=8`을 요청합니다. 검색과 상태 필터를 바꾸면 첫 페이지부터 표시합니다. 사업은 사업명으로, 지원금 신청은 제목·신청자명·사업명으로 검색합니다. 참여 목록의 `program_id`, 신청 목록의 `payments=true`로 조회 범위를 더 좁힐 수 있습니다.
 
 ### 요청 예시
 
+**`POST /api/auth/login`**
+
 ```json
-// POST /api/auth/login
 {"email":"student@sw.ac.kr","password":"환경변수로 정한 비밀번호","role":"STUDENT"}
-
-// POST /api/programs
-{"title":"프로젝트 지원","description":"사업 소개","recruitment_end":"2027-01-15","end_date":"2027-03-15","signature_required":true,"types":[{"type":"MEETING","max_amount":300000}]}
-
-// POST /api/applications (최초 version=1)
-{"program_id":1,"type":"MEETING","title":"기획 회의비","purpose":"프로젝트 기획","used_from":"2026-12-16","used_to":"2026-12-16","amount":50000,"professor_id":2,"details":{"meeting_name":"기획회의","place":"공학관","attendee_count":2,"participants":"김학생,이학생","minutes":"기능 및 일정 결정"},"evidence_ids":["업로드에서 받은 UUID"],"version":1}
-
-// request-signature / submit
-{"version":1}
-// signature
-{"version":1,"accept":false,"reason":"회의 내용을 보완해주세요"}
-// review (반려 시 reason, correction 모두 필수)
-{"version":1,"accept":false,"reason":"증빙 부족","correction":"영수증을 추가해주세요"}
-// schedule / pay
-{"version":1,"date":"2026-12-16","amount":45000}
 ```
+
+**`POST /api/programs`**
+
+```json
+{"title":"프로젝트 지원","description":"사업 소개","recruitment_end":"2027-01-15","end_date":"2027-03-15","signature_required":true,"types":[{"type":"MEETING","max_amount":300000}]}
+```
+
+**`POST /api/applications`**
+
+```json
+{"program_id":1,"type":"MEETING","title":"기획 회의비","purpose":"프로젝트 기획","used_from":"2026-12-16","used_to":"2026-12-16","amount":50000,"professor_id":2,"details":{"meeting_name":"기획회의","place":"공학관","attendee_count":2,"participants":"김학생,이학생","minutes":"기능 및 일정 결정"},"evidence_ids":["업로드에서 받은 UUID"],"version":1}
+```
+
+| 동작 | 요청 본문 예시 |
+|---|---|
+| 서명 요청·최종 제출 | `{"version":1}` |
+| 서명 거절 | `{"version":1,"accept":false,"reason":"회의 내용을 보완해주세요"}` |
+| 반려 | `{"version":1,"accept":false,"reason":"증빙 부족","correction":"영수증을 추가해주세요"}` |
+| 지급 예정·실제 지급 | `{"version":1,"date":"2026-12-16","amount":45000}` |
 
 `PUT`은 조회한 최신 버전을 보내야 하며 저장 후 새 버전을 반환합니다. 이전 화면의 버전으로 처리하면 409가 발생합니다. 지급/심사는 버전 증가 없이 상태가 달라지며, 상태 조건으로 중복 처리를 차단합니다.
 
-근거: [Spring Boot JDBC/DataSource](https://docs.spring.io/spring-boot/3.5/reference/data/sql.html), [SQLite 외래키](https://www.sqlite.org/foreignkeys.html), [공식 Maven Wrapper](https://maven.apache.org/tools/wrapper/).
+[Spring Boot JDBC/DataSource](https://docs.spring.io/spring-boot/3.5/reference/data/sql.html) · [SQLite 외래키](https://www.sqlite.org/foreignkeys.html) · [공식 Maven Wrapper](https://maven.apache.org/tools/wrapper/)

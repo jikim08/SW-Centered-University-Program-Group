@@ -1,6 +1,6 @@
 # 로그인 배경
 
-`jbnu-campus.jpg`는 사용자가 제시한 로그인 시안의 전북대학교 캠퍼스 사진입니다. 학교 공식 사이트에서 동일 구도의 고해상도 사진을 확인해 로컬 자산으로 포함했습니다. 사진은 수정하지 않고 화면의 CSS로 어두운 반투명 배경과 약한 흐림을 적용합니다.
+`jbnu-campus.jpg`는 전북대학교 공식 사이트의 캠퍼스 사진입니다. 로그인 화면에서 전체 배경으로 사용하며, CSS로 어두운 반투명 막과 흐림을 적용합니다.
 
 - 출처 페이지: https://ss.jbnu.ac.kr/sseng/index.do
 - 원본 이미지: https://ss.jbnu.ac.kr/sites/sseng/atchmnfl_mngr/imageSlide/786/temp_1758779279477100.jpg
@@ -8,7 +8,7 @@
 
 # 로그인 제목의 전북대학교 엠블럼
 
-`jbnu-emblem.png`는 사용자가 제시한 전북대학교 영문 엠블럼과 동일한 학교 공식 원본입니다. 원본 파일을 보존하고, CSS에서 왼쪽 영문 엠블럼 영역만 표시합니다. 사용자가 확정한 시안에 맞춰 흰색 반투명 배경으로 표현하며 제목 영역 안에서만 잘라 표시합니다.
+`jbnu-emblem.png`는 전북대학교 공식 엠블럼입니다. 로그인 카드의 제목 영역 오른쪽에 영문 엠블럼 부분만 흰색 반투명으로 표시합니다.
 
 - 출처 페이지: https://www.jbnu.ac.kr/web/intro/university/sub05.do
 - 원본 이미지: https://www.jbnu.ac.kr/resources/user/web/img/sub/embelem_traditional_01.png
