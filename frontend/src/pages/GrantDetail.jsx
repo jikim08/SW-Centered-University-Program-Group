@@ -159,7 +159,7 @@ export default function GrantDetail() {
                           </div>
                           <div>
                             <dt>실제 지급 금액</dt>
-                            <dd className="green-text">
+                            <dd className="paid-amount">
                               {money(app.payment.paid_amount)}
                             </dd>
                           </div>
