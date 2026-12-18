@@ -246,6 +246,16 @@ test("학생 가입부터 참여 승인, 교수 서명, 최종 제출, 심사와
   await expect(
     student.getByText("55,000원", { exact: true }).last(),
   ).toBeVisible();
+  const history = student.locator(".history-panel");
+  const historyToggle = history.locator("summary");
+  const timeline = history.locator(".timeline");
+  await expect(historyToggle).toContainText(/처리 이력\s*\d+건/);
+  await expect(timeline).toBeHidden();
+  await historyToggle.press("Space");
+  await expect(timeline.getByText("담당자 반려", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("지급 완료", { exact: true })).toBeVisible();
+  await historyToggle.click();
+  await expect(timeline).toBeHidden();
   await student.screenshot({
     path: "test-results/workflow-paid.png",
     fullPage: true,

@@ -16,11 +16,19 @@ const events = {
 };
 export default function History({ entries }) {
   return (
-    <section className="panel">
-      <h2>
-        <Clock3 size={18} />
-        처리 이력
-      </h2>
+    <details className="panel history-panel">
+      <summary className="history-summary">
+        <h2>
+          <Clock3 size={18} aria-hidden="true" />
+          처리 이력
+          <span className="history-count">{entries.length}건</span>
+          <ChevronDown
+            className="history-chevron"
+            size={17}
+            aria-hidden="true"
+          />
+        </h2>
+      </summary>
       <ol className="timeline">
         {entries.map((h) => {
           const content = JSON.parse(h.content || "{}");
@@ -53,7 +61,7 @@ export default function History({ entries }) {
           );
         })}
       </ol>
-    </section>
+    </details>
   );
 }
 export function Revisions({ revisions }) {
