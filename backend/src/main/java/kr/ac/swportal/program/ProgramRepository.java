@@ -2,10 +2,14 @@ package kr.ac.swportal.program;
 
 import java.util.*;
 import kr.ac.swportal.common.*;
+import kr.ac.swportal.file.ImageFiles.Thumbnail;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class ProgramRepository {
+  private static final String THUMBNAIL_FLAG =
+      "EXISTS(SELECT 1 FROM program_thumbnails t WHERE t.program_id=p.id) has_thumbnail";
+
   private final Store db;
 
   public ProgramRepository(Store db) {
@@ -14,9 +18,25 @@ public class ProgramRepository {
 
   public Map<String, Object> get(long id) {
     return db.one(
-        "SELECT p.*,u.name manager_name FROM programs p JOIN users u ON u.id=p.manager_id WHERE"
-            + " p.id=?",
+        "SELECT p.*,u.name manager_name," + THUMBNAIL_FLAG
+            + " FROM programs p JOIN users u ON u.id=p.manager_id WHERE p.id=?",
         id);
+  }
+
+  public Thumbnail thumbnail(long id) {
+    var row = db.one("SELECT mime,data FROM program_thumbnails WHERE program_id=?", id);
+    return new Thumbnail(Store.str(row, "mime"), (byte[]) row.get("data"));
+  }
+
+  public void saveThumbnail(long id, Thumbnail image) {
+    db.run(
+        "INSERT INTO program_thumbnails(program_id,mime,data) VALUES(?,?,?)"
+            + " ON CONFLICT(program_id) DO UPDATE SET mime=excluded.mime,data=excluded.data",
+        id, image.mime(), image.data());
+  }
+
+  public void deleteThumbnail(long id) {
+    db.run("DELETE FROM program_thumbnails WHERE program_id=?", id);
   }
 
   public List<Map<String, Object>> types(long id) {
@@ -64,7 +84,8 @@ public class ProgramRepository {
       long student, Long manager, String q, String status, String today, int page, int size) {
     var args = new ArrayList<Object>();
     String from =
-        "FROM (SELECT p.*,u.name manager_name,coalesce(e.status,'NONE') participation_status,CASE"
+        "FROM (SELECT p.*,u.name manager_name," + THUMBNAIL_FLAG
+            + ",coalesce(e.status,'NONE') participation_status,CASE"
             + " WHEN p.end_date < ? THEN 'ENDED' WHEN p.recruitment_end < ? THEN 'CLOSED' ELSE"
             + " 'OPEN' END status FROM programs p JOIN users u ON u.id=p.manager_id LEFT JOIN"
             + " participations e ON e.program_id=p.id AND e.student_id=?) v";

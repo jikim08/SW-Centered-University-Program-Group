@@ -9,6 +9,11 @@ CREATE TABLE IF NOT EXISTS programs (
  signature_required INTEGER NOT NULL CHECK(signature_required IN (0,1)),
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS program_thumbnails (
+ program_id INTEGER PRIMARY KEY REFERENCES programs(id) ON DELETE CASCADE,
+ mime TEXT NOT NULL CHECK(mime IN ('image/png','image/jpeg')),
+ data BLOB NOT NULL CHECK(length(data) > 0)
+);
 CREATE TABLE IF NOT EXISTS program_types (
  program_id INTEGER NOT NULL REFERENCES programs(id), type TEXT NOT NULL CHECK(type IN ('MEETING','EXPERT','MATERIAL','SOFTWARE','TRAVEL','OTHER')),
  max_amount INTEGER NOT NULL CHECK(max_amount > 0), PRIMARY KEY(program_id,type)

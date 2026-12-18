@@ -28,6 +28,7 @@ class HttpSecurityTest {
   @Test
   void anonymousAndTamperedTokensCannotAccessProtectedApi() throws Exception {
     mvc.perform(get("/api/programs")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/programs/1/thumbnail")).andExpect(status().isUnauthorized());
     mvc.perform(get("/api/programs").header("Authorization", "Bearer forged-token"))
         .andExpect(status().isUnauthorized());
     mvc.perform(get("/api/health"))

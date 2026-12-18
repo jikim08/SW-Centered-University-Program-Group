@@ -8,8 +8,10 @@ import java.time.*;
 import java.util.*;
 import kr.ac.swportal.auth.Actor;
 import kr.ac.swportal.common.*;
+import kr.ac.swportal.file.ImageFiles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ProgramService {
@@ -80,15 +82,28 @@ public class ProgramService {
 
   @Transactional
   public Map<String, Object> save(Actor a, Long id, Input r) {
+    return save(a, id, r, null, false);
+  }
+
+  @Transactional
+  public Map<String, Object> save(
+      Actor a, Long id, Input r, MultipartFile thumbnail, boolean removeThumbnail) {
     a.require("MANAGER");
+    if (id != null) owner(a, repo.get(id));
     validate(r);
+    check(thumbnail == null || !removeThumbnail, 400, "썸네일 교체와 삭제는 함께 요청할 수 없습니다.");
+    var image = thumbnail == null ? null : ImageFiles.thumbnail(thumbnail);
     if (id == null) id = repo.create(a.id(), r);
-    else {
-      owner(a, repo.get(id));
-      repo.update(id, r);
-    }
+    else repo.update(id, r);
     repo.types(id, r.types());
+    if (image != null) repo.saveThumbnail(id, image);
+    else if (removeThumbnail) repo.deleteThumbnail(id);
     return detail(a, id);
+  }
+
+  public ImageFiles.Thumbnail thumbnail(Actor a, long id) {
+    if (a.is("MANAGER")) owner(a, repo.get(id));
+    return repo.thumbnail(id);
   }
 
   public Map<String, Object> list(Actor a, String q, String status, int page, int size) {
