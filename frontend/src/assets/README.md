@@ -16,9 +16,11 @@
 
 # 파비콘
 
-`favicon.svg`는 사이드바의 Lucide Layers 아이콘과 같은 도형·색상을 사용합니다. Vite가 HTML에서 참조한 파일을 빌드에 포함하며, 변경 시 배포 파일의 해시도 바뀝니다.
+`favicon.png`는 체크 표시가 있는 파란 신청서 아이콘입니다. 64×64 PNG 파일을 HTML에서 참조하고, Vite 빌드에서 해시가 붙은 파일명으로 배포합니다.
 
-도형 출처: 프로젝트에서 사용 중인 `lucide-react`의 Layers 아이콘. 아래 ISC 라이선스를 따릅니다.
+## 사이드바 아이콘
+
+사이드바 브랜드에 쓰인 `lucide-react`의 Layers 아이콘은 아래 ISC 라이선스를 따릅니다.
 
 ```text
 ISC License
