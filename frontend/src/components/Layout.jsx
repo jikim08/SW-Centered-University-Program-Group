@@ -1,7 +1,6 @@
 import React from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Layers3,
   LayoutGrid,
   FilePlus2,
   Files,
@@ -10,6 +9,7 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
+import brandIcon from "../assets/favicon.png";
 import { useAuth } from "../auth";
 const roles = { STUDENT: "학생", PROFESSOR: "교수", MANAGER: "사업 담당자" };
 export default function Layout() {
@@ -37,9 +37,7 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <NavLink to="/programs" className="brand">
-          <span className="brand-icon">
-            <Layers3 size={23} />
-          </span>
+          <img className="brand-icon" src={brandIcon} alt="" width="64" height="64" />
           <span>SW사업 신청·관리</span>
         </NavLink>
         <div className="workspace-label">{roles[user.role]} 메뉴</div>

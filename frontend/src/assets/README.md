@@ -14,13 +14,13 @@
 - 원본 이미지: https://www.jbnu.ac.kr/resources/user/web/img/sub/embelem_traditional_01.png
 - 이미지 확인일: 2026-12-16
 
-# 파비콘
+# 서비스 아이콘
 
-`favicon.png`는 체크 표시가 있는 파란 신청서 아이콘입니다. 64×64 PNG 파일을 HTML에서 참조하고, Vite 빌드에서 해시가 붙은 파일명으로 배포합니다.
+`favicon.png`는 체크 표시가 있는 파란 신청서 아이콘입니다. 브라우저 탭과 사이드바 브랜드에 같은 64×64 PNG를 사용합니다.
 
-## 사이드바 아이콘
+## 메뉴 아이콘
 
-사이드바 브랜드에 쓰인 `lucide-react`의 Layers 아이콘은 아래 ISC 라이선스를 따릅니다.
+메뉴에 쓰인 `lucide-react` 아이콘은 아래 ISC 라이선스를 따릅니다.
 
 ```text
 ISC License
