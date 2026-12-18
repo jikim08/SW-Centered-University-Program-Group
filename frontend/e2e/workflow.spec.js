@@ -278,7 +278,12 @@ test("모바일 로그인과 빈 목록·오류·검색 상태", async ({ page }
   await expect(page.getByRole("alert")).toContainText("검증용 연결 실패");
   await page.unroute("**/api/programs?**");
   await page.getByRole("button", { name: "다시 시도" }).click();
-  await expect(page.locator(".program-card").first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", { name: "사업 검색 결과" })
+      .getByRole("listitem")
+      .first(),
+  ).toBeVisible();
   const width = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: innerWidth,
@@ -288,4 +293,69 @@ test("모바일 로그인과 빈 목록·오류·검색 상태", async ({ page }
     path: "test-results/mobile-programs.png",
     fullPage: true,
   });
+});
+
+test("사업 목록을 10건씩 표시하고 필터 변경 시 첫 페이지로 이동", async ({
+  page,
+  request,
+}) => {
+  test.skip(!password, "E2E_DEMO_PASSWORD 환경변수를 설정하세요.");
+  const response = await request.post("/api/auth/login", {
+    data: { email: "manager@sw.ac.kr", password, role: "MANAGER" },
+  });
+  expect(response.ok()).toBe(true);
+  const { token } = await response.json();
+  const batch = `페이지 확인 ${Date.now()}`;
+  for (let number = 1; number <= 12; number++) {
+    const created = await request.post("/api/programs", {
+      headers: { Authorization: `Bearer ${token}` },
+      data: {
+        title: `${batch} - ${number}`,
+        description: "사업 목록 페이지 검증용 사업",
+        recruitment_end: futureDate(number === 12 ? -1 : 30),
+        end_date: futureDate(60),
+        signature_required: false,
+        types: [{ type: "MEETING", max_amount: 300000 }],
+      },
+    });
+    expect(created.ok()).toBe(true);
+  }
+
+  await login(page, "학생", "student@sw.ac.kr");
+  const search = page.getByRole("textbox", { name: "검색어" });
+  const searchButton = page.getByRole("button", { name: "검색", exact: true });
+  const statusFilter = page.getByRole("combobox", { name: "상태 필터" });
+  const entries = page
+    .getByRole("list", { name: "사업 검색 결과" })
+    .getByRole("listitem");
+  const secondPage = page.getByRole("button", { name: "2", exact: true });
+
+  await search.fill(batch);
+  await searchButton.click();
+  await expect(page.getByText("총 12건", { exact: true })).toBeVisible();
+  await expect(entries).toHaveCount(10);
+  await expect(
+    page.getByRole("button", { name: "1", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await secondPage.click();
+  await expect(entries).toHaveCount(2);
+  await expect(secondPage).toHaveAttribute("aria-current", "page");
+  await expect(entries.first()).toContainText(`${batch} - 2`);
+
+  await statusFilter.selectOption("CLOSED");
+  await expect(entries).toHaveCount(1);
+  await expect(entries.first()).toContainText("모집 마감");
+  await expect(secondPage).toHaveCount(0);
+
+  await statusFilter.selectOption("");
+  await expect(entries).toHaveCount(10);
+  await secondPage.click();
+  await expect(entries).toHaveCount(2);
+  const title = `${batch} - 12`;
+  await search.fill(title);
+  await searchButton.click();
+  await expect(entries).toHaveCount(1);
+  await entries.first().getByRole("link").click();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
 });

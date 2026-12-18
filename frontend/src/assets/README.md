@@ -14,6 +14,12 @@
 - 원본 이미지: https://www.jbnu.ac.kr/resources/user/web/img/sub/embelem_traditional_01.png
 - 이미지 확인일: 2026-12-16
 
+# 사업 목록 사진
+
+- `program-collaboration.jpg`는 시연용 산학협력 사업에 사용합니다. [Annie Spratt, Unsplash](https://unsplash.com/photos/QckxruozjRg)
+- `program-open-source.jpg`는 시연용 오픈소스 역량 강화 사업에 사용합니다. [Mohammad Rahmani, Unsplash](https://unsplash.com/photos/8qEB0fTe9Vw)
+- 다른 사업에는 전북대학교 캠퍼스 사진을 기본 이미지로 표시합니다.
+
 # 서비스 아이콘
 
 `favicon.png`는 체크 표시가 있는 파란 신청서 아이콘입니다. 브라우저 탭과 사이드바 브랜드에 같은 64×64 PNG를 사용합니다.

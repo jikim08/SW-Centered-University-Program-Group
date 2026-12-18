@@ -177,14 +177,16 @@ export function Field({ label, hint, required, children, className = "" }) {
     </div>
   );
 }
-export function Pagination({ data, onPage }) {
+export function Pagination({ data, onPage, showSummary = true }) {
   const pages = Math.max(1, Math.ceil(data.total / data.size));
   const first = Math.max(1, Math.min(data.page - 2, pages - 4));
   return (
     <div className="pagination">
-      <span>
-        총 {data.total}건 · {data.page} / {pages} 페이지
-      </span>
+      {showSummary && (
+        <span>
+          총 {data.total}건 · {data.page} / {pages} 페이지
+        </span>
+      )}
       <div>
         <button
           aria-label="이전 페이지"
@@ -216,7 +218,15 @@ export function Pagination({ data, onPage }) {
     </div>
   );
 }
-export function Filters({ q, setQ, status, setStatus, states, onSearch }) {
+export function Filters({
+  q,
+  setQ,
+  status,
+  setStatus,
+  states,
+  onSearch,
+  searchPlaceholder = "제목 또는 이름으로 검색",
+}) {
   return (
     <form
       className="filters"
@@ -231,7 +241,7 @@ export function Filters({ q, setQ, status, setStatus, states, onSearch }) {
           aria-label="검색어"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="제목 또는 이름으로 검색"
+          placeholder={searchPlaceholder}
         />
       </div>
       <select
@@ -252,7 +262,7 @@ export function Filters({ q, setQ, status, setStatus, states, onSearch }) {
     </form>
   );
 }
-export function useFilters() {
+export function useFilters(size = 8) {
   const [q, setQ] = useState(""),
     [query, setQuery] = useState(""),
     [status, rawStatus] = useState(""),
@@ -273,6 +283,6 @@ export function useFilters() {
     page,
     setPage,
     onSearch,
-    params: new URLSearchParams({ q: query, status, page, size: 8 }).toString(),
+    params: new URLSearchParams({ q: query, status, page, size }).toString(),
   };
 }
