@@ -40,7 +40,7 @@ export default function Layout() {
           <span className="brand-icon">
             <Layers3 size={23} />
           </span>
-          <span>SW지원</span>
+          <span>SW사업 신청·관리</span>
         </NavLink>
         <div className="workspace-label">{roles[user.role]} 메뉴</div>
         <nav aria-label="주 메뉴">
